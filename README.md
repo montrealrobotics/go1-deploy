@@ -374,15 +374,13 @@ The robot will receive observations and send them to connected clients. Clients 
 > - [Transfer Image using Camera SDK - YouTube](https://www.youtube.com/watch?v=nafv21HeeEM)
 > - [Go1 Fisheye Camera Documentation](https://unitree-docs.readthedocs.io/en/latest/get_started/Go1_Edu.html#development-and-use-of-go1-binocular-fisheye-camera)
 
-I didn't have time to integrate camera data with the NavController. There are two options: 
+There are two camera options: 
 1. Use an Intel camera
 2. Use the Go1's built-in camera
 
-Florian mentioned that after correcting for the fisheye distortion, the image resolution is quite low.
+The Go1 built in camera has been integrated with the NavController. 
 
 ### Go1 Built-in Camera
-
-I was able to view camera images on my laptop following the [Go1 fisheye camera guide](https://unitree-docs.readthedocs.io/en/latest/get_started/Go1_Edu.html#development-and-use-of-go1-binocular-fisheye-camera) and the [Camera SDK YouTube tutorial](https://www.youtube.com/watch?v=nafv21HeeEM).
 
 #### Setup Process:
 
@@ -402,8 +400,8 @@ cd UnitreecameraSDK/
 **2. Stream to Your Laptop**
 
 **On Jetson .13:**
-1. **Configure the YAML file:**
-   - Set `IpLastSegment` to your laptop's IP
+1. **Configure the YAML file (trans_rect_config.yaml):**
+   - Set `IpLastSegment` to the last octet of your laptop's IP
    - Set `DeviceNode` to 1 (for front camera)
    - Set `TransMode` to 2 or 3 (rectified image - right, or rectified stereo)
 
@@ -418,6 +416,8 @@ Test if the stream appears:
 ```bash
 gst-launch-1.0 udpsrc port=9201 ! application/x-rtp, media=video, encoding-name=H264 ! rtph264depay ! h264parse ! avdec_h264 ! videoconvert ! autovideosink
 ```
+
+Launching the run_nav_controller script will read frames from the camera. Set the ip_last_segment to '13' for the jetson running the transmission. Start this script before running  ./bins/example_putImagetrans on the jetson.
 
 > [!TIP]
 > There are several test scripts available (created with help from Claude) to test camera functionality. You probably don't need to install UnitreecameraSDK on your laptop - you can likely read the images directly with Python.
