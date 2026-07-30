@@ -35,7 +35,7 @@ class SocketGStreamerCamera:
     """
     Launches GStreamer as an external process and reads raw bytes over a local TCP socket.
     """
-    def __init__(self, cam_id=1, width=1856, height=800, ip_last_segment="13"):
+    def __init__(self, cam_id=1, width=640, height=480, ip_last_segment="13"):
         self.width = width
         self.height = height
         self.cam_id = cam_id
@@ -59,6 +59,7 @@ class SocketGStreamerCamera:
             "!", "h264parse",
             "!", "avdec_h264",
             "!", "videoconvert",
+            "!", "videoscale",
             "!", f"video/x-raw,width={self.width},height={self.height},format=BGR",
             "!", "tcpserversink", "host=127.0.0.1", f"port={self.tcp_port}"
         ]
@@ -67,7 +68,7 @@ class SocketGStreamerCamera:
         cmd = self._get_gstreamer_command()
         print(f"Launching external GStreamer process...")
         try:
-            self.process = subprocess.Popen(cmd, stderr=subprocess.PIPE, bufsize=0)
+            self.process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=0)
             self.running = True
 
             # Start background socket reader thread
@@ -99,7 +100,6 @@ class SocketGStreamerCamera:
 
                 if len(raw_frame) != frame_size:
                     continue
-
                 # Reconstruct raw bytes into image array
                 frame = np.frombuffer(raw_frame, dtype=np.uint8)
                 frame = frame.reshape((self.height, self.width, 3))
@@ -120,7 +120,8 @@ class SocketGStreamerCamera:
     def read(self):
         """Non-blocking retrieval of the latest frame array."""
         try:
-            return True, self.frame_queue.get_nowait()
+            frame = self.frame_queue.get_nowait()
+            return True, frame
         except queue.Empty:
             return False, None
 
@@ -233,7 +234,7 @@ def main():
 
     print(f"Connecting to robot at {host}:{port}...")
 
-    cam = SocketGStreamerCamera(cam_id=1, width=1856, height=800, ip_last_segment="14")
+    cam = SocketGStreamerCamera(cam_id=1, width=640, height=480, ip_last_segment="163")
     if not cam.start():
         print("Critical Error: GStreamer pipeline failed to initiate.")
         sys.exit(1)
@@ -251,10 +252,10 @@ def main():
 
             # --- Initialize NavController
             camera_params = {
-                "fx": 525.0,
-                "fy": 525.0,
-                "cx": 464.0,
-                "cy": 400.0,
+                "fx": 320.0,
+                "fy": 320.0,
+                "cx": 320.0,
+                "cy": 240.0,
             }
             tag_size = 0.16
 

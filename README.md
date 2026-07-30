@@ -416,8 +416,18 @@ Test if the stream appears:
 ```bash
 gst-launch-1.0 udpsrc port=9201 ! application/x-rtp, media=video, encoding-name=H264 ! rtph264depay ! h264parse ! avdec_h264 ! videoconvert ! autovideosink
 ```
+### Using camera with nav controller script.
 
-Launching the run_nav_controller script will read frames from the camera. Set the ip_last_segment to '13' for the jetson running the transmission. Start this script before running  ./bins/example_putImagetrans on the jetson.
+Launching the run_nav_controller script will read frames from the camera. Set the ip_last_segment in run_nav_controller.py to the last octet of your laptop's ethernet interface IP (the one connected to the robot in the subnet "192.168.123.x").
+
+```
+python run_nav_controller.py
+```
+
+Then restart the transmission on jetson .13:
+```
+./bins/example_putImagetrans
+```
 
 > [!TIP]
 > There are several test scripts available (created with help from Claude) to test camera functionality. You probably don't need to install UnitreecameraSDK on your laptop - you can likely read the images directly with Python.

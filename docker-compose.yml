@@ -65,6 +65,8 @@ services:
     restart: always
     network_mode: "host"
     pid: "host"
+    environment:
+      - DISPLAY=$DISPLAY
     runtime: nvidia
     privileged: true
     ulimits:
