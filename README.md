@@ -98,7 +98,28 @@ Edit the wired connection that you previously configured:
 
 In ipv4 settings, tab IPv4, switch IPv4 method from manual to 'Shared to other computers', Apply and then toggle the connection off then on.
 
-This should give your machine's ethernet interface the ip 10.42.0.1, the IP on the robot that you should connect to is 10.42.0.50:
+
+Enable IP forwarding:
+
+```
+sudo sysctl -w net.ipv4.ip_forward=1
+```
+
+Add the NAT Masquerade Rule, this translates internal IP addresses to your outgoing internet-facing interface, changing eth0 and wlan0 with the names of your interfaces:
+
+```
+sudo iptables -t nat -A POSTROUTING -o wlan0 -j MASQUERADE
+sudo iptables -A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+sudo iptables -A FORWARD -i eth0 -j ACCEPT
+```
+
+To make these changes permanent, edit /etc/sysctl.conf to uncomment the ip forwarding rule and save your ip tables with:
+
+```
+sudo apt install iptables-persistent
+```
+
+This should give your machine's ethernet interface the ip 10.42.0.1, the IP on the robot that you should connect to when sharing the internet connection is 10.42.0.50:
 
 ```
 ssh pi@10.42.0.50 # passwd 123
