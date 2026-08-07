@@ -10,7 +10,7 @@ import sys
 
 
 class TCPGStreamerCamera:
-    def __init__(self, cam_id=1, width=640, height=480, ip_last_segment="164"):
+    def __init__(self, cam_id=1, width=640, height=480, ip_last_segment="163"):
         self.width = width
         self.height = height
         self.cam_id = cam_id
@@ -142,6 +142,19 @@ class TCPGStreamerCamera:
         except queue.Empty:
             return False, None
 
+    def has_working_display(self):
+        try:
+            subprocess.run(
+                ["xdpyinfo"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1,
+                check=True,
+            )
+            return True
+        except Exception:
+            return False
+
     def stop(self):
         """Stop the camera stream"""
         self.running = False
@@ -173,15 +186,16 @@ class TCPGStreamerCamera:
             sys.exit(0)
 
         signal.signal(signal.SIGINT, signal_handler)
-
+        gui = self.has_working_display()
+        if not gui:
+            print("No display available, cannot show images!!!")
         try:
             frame_count = 0
             no_frame_count = 0
 
             while True:
                 ret, frame = self.get_frame()
-
-                if ret:
+                if ret and gui:
                     cv2.imshow(f"Camera {self.cam_id}", frame)
                     frame_count += 1
                     no_frame_count = 0
