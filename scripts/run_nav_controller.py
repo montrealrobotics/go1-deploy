@@ -250,15 +250,11 @@ def main():
             loop_period = 1.0 / LOOP_FREQ
             nav_controller_count = LOOP_FREQ / NAV_CONTROLLER_FREQ
 
-            # --- Initialize NavController
-            camera_params = {
-                "fx": 320.0,
-                "fy": 320.0,
-                "cx": 320.0,
-                "cy": 240.0,
-            }
+            camera_params = [320.0, 320.0, 320.0, 240.0]
+
             tag_size = 0.16
 
+            # --- Initialize NavController
             nav_controller = NavController(
                 camera_params=camera_params,
                 tag_size=tag_size,  # Length of the black square in meters
