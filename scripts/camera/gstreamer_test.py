@@ -204,7 +204,7 @@ class TCPGStreamerCamera:
                         print(f"Frames received: {frame_count}")
                 else:
                     no_frame_count += 1
-                    if no_frame_count > 100:  # If no frames for a while
+                    if no_frame_count > 1000000:  # If no frames for a while
                         print("No frames received for a while...")
                         no_frame_count = 0
 
