@@ -396,7 +396,7 @@ The robot will receive observations and send them to connected clients. Clients 
 > - [Go1 Fisheye Camera Documentation](https://unitree-docs.readthedocs.io/en/latest/get_started/Go1_Edu.html#development-and-use-of-go1-binocular-fisheye-camera)
 
 There are two camera options: 
-1. Use an Intel camera
+1. Use an Intel Realsense camera
 2. Use the Go1's built-in camera
 
 The Go1 built in camera has been integrated with the NavController. 
@@ -452,4 +452,39 @@ Then restart the transmission on jetson .13:
 
 > [!TIP]
 > There are several test scripts available (created with help from Claude) to test camera functionality. You probably don't need to install UnitreecameraSDK on your laptop - you can likely read the images directly with Python.
+
+### Realsense camera
+
+Pyrealsense2 is installed on jetson .15, both depth and color images can be streamed to a remote machine.
+Connect the realsense camera to a USB port on the robot, if you aren't sure which ports are linked to .15, connect the camera and run 'lsusb' on jetson .15, you should see a device with 'Intel' in the name.
+
+This is the librealsense version that is installed on both go1 robots: [librealsense](https://github.com/montrealrobotics/librealsense/tree/v2.38_go1).
+
+The cameras can be accessed by importing pyrealsense2 into your code, if you want to access the cameras on a separate machine, you will need to start a server.
+
+Change to the directory for the Ethersense examples:
+
+```
+cd librealsense/wrappers/python/examples/ethernet_client_server
+```
+
+Start the server in either color or depth mode:
+
+```
+python3 EtherSenseServer.py --mode color
+```
+
+On the machine that you wish to stream images to, install the ethersense package:
+
+```
+git clone https://github.com/montrealrobotics/librealsense.git -b v2.38_go1
+cd librealsense/wrappers/python/examples/ethernet_client_server
+sudo python3 setup.py
+```
+
+Launch the client with the same mode as the server and pass the ip of the jetson where the server is running:
+
+```
+python3 EtherSenseClient.py --mode color --ip 192.168.123.15
+```
 
