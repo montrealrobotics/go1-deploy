@@ -16,7 +16,7 @@ This repo can be deployed in the following configurations:
 
 # Installation 
 On the target machine run the following commands
-1. `git clone https://github.com/fgolemo/go1-deploy`  
+1. `git clone https://github.com/montrealrobotics/go1-deploy`  
 2. `cd go1-deploy`
 3. Build the unitree_legged_sdk
     - `cd unitree_legged_sdk`
